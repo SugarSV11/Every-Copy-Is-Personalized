@@ -1,0 +1,25 @@
+name: Tests
+
+# Compila el núcleo de la IA para PC (LIVING_HOST) y ejecuta las pruebas con el mundo simulado.
+# La ROM no se compila aquí: necesita una copia de Super Mario 64 que no se puede subir.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar pruebas
+        run: |
+          CORE="src/living.c src/ai/behavior_tracker.c src/ai/player_memory.c src/ai/personality_engine.c \
+            src/ai/decision_engine.c src/world/procedural_generator.c src/world/mutation_engine.c \
+            src/world/geometry_mutator.c src/world/object_mutator.c src/world/event_system.c \
+            src/world/passage_shifter.c src/persistence/save_manager.c src/persistence/memory_storage.c"
+          gcc -std=gnu89 -Wall -Wextra -O2 -DLIVING_HOST $CORE \
+            tests/mock_world.c tests/sim_player.c tests/test_living.c -o test_living -lm
+      - name: Ejecutar pruebas
+        run: ./test_living
